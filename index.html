@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMetrics | Movie Rating Analysis Dashboard</title>
+  <meta name="description" content="Premium Netflix-inspired Movie Rating Analysis Dashboard with AI-powered cinematic analytics, genre insights, revenue performance, and advanced visualizations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-film"></i></div>
+    <span class="logo-text">CineMetrics</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#hero"        class="nav-item active" data-section="hero"><i class="fas fa-home"></i><span>Overview</span></a>
+    <a href="#kpi"         class="nav-item" data-section="kpi"><i class="fas fa-chart-bar"></i><span>KPI Cards</span></a>
+    <a href="#ratings"     class="nav-item" data-section="ratings"><i class="fas fa-star"></i><span>Ratings</span></a>
+    <a href="#genre"       class="nav-item" data-section="genre"><i class="fas fa-tags"></i><span>Genre</span></a>
+    <a href="#popularity"  class="nav-item" data-section="popularity"><i class="fas fa-fire"></i><span>Popularity</span></a>
+    <a href="#revenue"     class="nav-item" data-section="revenue"><i class="fas fa-dollar-sign"></i><span>Revenue</span></a>
+    <a href="#timeseries"  class="nav-item" data-section="timeseries"><i class="fas fa-clock"></i><span>Trends</span></a>
+    <a href="#advanced"    class="nav-item" data-section="advanced"><i class="fas fa-brain"></i><span>Advanced</span></a>
+    <a href="#ai-insights" class="nav-item" data-section="ai-insights"><i class="fas fa-robot"></i><span>AI Insights</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <span>CineMetrics v2.0</span>
+  </div>
+</aside>
+
+<!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+<main class="main-content" id="main-content">
+
+  <!-- ── TOPBAR ── -->
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title">
+      <h1>Movie Rating Analysis Dashboard</h1>
+      <span class="topbar-subtitle">Entertainment Analytics Platform</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="ai-badge"><i class="fas fa-sparkles"></i> AI-Powered</div>
+      <div class="live-badge"><span class="pulse-dot"></span> Live Data</div>
+      <div class="time-display" id="timeDisplay"></div>
+    </div>
+  </header>
+
+  <!-- ── HERO SECTION ── -->
+  <section class="section hero-section" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-robot"></i> AI-Powered Analytics Engine</div>
+      <h2 class="hero-title">Movie Rating <span class="gradient-text">Analysis</span> Dashboard</h2>
+      <p class="hero-subtitle">Deep-dive into cinematic data — ratings, revenue, genre trends, and audience behavior powered by advanced machine learning analytics.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="hero-stat-num" id="heroMovies">0</span><span>Movies</span></div>
+        <div class="hero-stat"><span class="hero-stat-num" id="heroRating">0</span><span>Avg Rating</span></div>
+        <div class="hero-stat"><span class="hero-stat-num" id="heroVotes">0</span><span>Total Votes</span></div>
+        <div class="hero-stat"><span class="hero-stat-num" id="heroRevenue">$0B</span><span>Revenue</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="cinema-ring">
+        <canvas id="heroDonut" width="220" height="220"></canvas>
+        <div class="cinema-ring-label"><i class="fas fa-film"></i><span>Genres</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FILTERS ── -->
+  <section class="filters-bar" id="filters">
+    <div class="filter-title"><i class="fas fa-sliders-h"></i> Interactive Filters</div>
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>Genre</label>
+        <select id="filterGenre">
+          <option value="all">All Genres</option>
+          <option value="Action">Action</option>
+          <option value="Drama">Drama</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Thriller">Thriller</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+          <option value="Romance">Romance</option>
+          <option value="Horror">Horror</option>
+          <option value="Animation">Animation</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Release Year</label>
+        <select id="filterYear">
+          <option value="all">All Years</option>
+          <option value="2020s">2020s</option>
+          <option value="2010s">2010s</option>
+          <option value="2000s">2000s</option>
+          <option value="1990s">1990s</option>
+          <option value="1980s">1980s</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Rating: <span id="ratingVal">0</span></label>
+        <input type="range" id="filterRating" min="0" max="10" step="0.5" value="0" />
+      </div>
+      <div class="filter-group">
+        <label>Language</label>
+        <select id="filterLang">
+          <option value="all">All Languages</option>
+          <option value="English">English</option>
+          <option value="Spanish">Spanish</option>
+          <option value="French">French</option>
+          <option value="Korean">Korean</option>
+          <option value="Japanese">Japanese</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Revenue</label>
+        <select id="filterRevenue">
+          <option value="all">All Revenue</option>
+          <option value="blockbuster">Blockbuster ($500M+)</option>
+          <option value="hit">Hit ($100M–$500M)</option>
+          <option value="moderate">Moderate ($10M–$100M)</option>
+          <option value="low">Low (&lt;$10M)</option>
+        </select>
+      </div>
+      <button class="filter-reset-btn" id="resetFilters"><i class="fas fa-undo"></i> Reset</button>
+    </div>
+  </section>
+
+  <!-- ── KPI CARDS ── -->
+  <section class="section" id="kpi">
+    <div class="section-header">
+      <h2><i class="fas fa-chart-bar"></i> Key Performance Indicators</h2>
+      <span class="section-badge">Real-Time Metrics</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi1">
+        <div class="kpi-icon" style="--c:#E50914"><i class="fas fa-film"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiMovies">10,247</div>
+          <div class="kpi-label">Total Movies Analyzed</div>
+          <div class="kpi-delta positive"><i class="fas fa-arrow-up"></i> +12.4% vs last year</div>
+        </div>
+        <div class="kpi-sparkline"><canvas id="sparkline1"></canvas></div>
+      </div>
+      <div class="kpi-card" id="kpi2">
+        <div class="kpi-icon" style="--c:#FFD700"><i class="fas fa-star"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiRating">7.34</div>
+          <div class="kpi-label">Average Movie Rating</div>
+          <div class="kpi-delta positive"><i class="fas fa-arrow-up"></i> +0.3 pts improvement</div>
+        </div>
+        <div class="kpi-sparkline"><canvas id="sparkline2"></canvas></div>
+      </div>
+      <div class="kpi-card" id="kpi3">
+        <div class="kpi-icon" style="--c:#6C63FF"><i class="fas fa-users"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiVotes">2.1B</div>
+          <div class="kpi-label">Total User Votes</div>
+          <div class="kpi-delta positive"><i class="fas fa-arrow-up"></i> +18.7% engagement</div>
+        </div>
+        <div class="kpi-sparkline"><canvas id="sparkline3"></canvas></div>
+      </div>
+      <div class="kpi-card" id="kpi4">
+        <div class="kpi-icon" style="--c:#00E676"><i class="fas fa-trophy"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiHighest">9.3/10</div>
+          <div class="kpi-label">Highest Rated Movie</div>
+          <div class="kpi-delta neutral"><i class="fas fa-minus"></i> The Shawshank Redemption</div>
+        </div>
+        <div class="kpi-sparkline"><canvas id="sparkline4"></canvas></div>
+      </div>
+      <div class="kpi-card" id="kpi5">
+        <div class="kpi-icon" style="--c:#FF6B35"><i class="fas fa-tags"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiGenre">Drama</div>
+          <div class="kpi-label">Most Popular Genre</div>
+          <div class="kpi-delta positive"><i class="fas fa-arrow-up"></i> 2,847 titles</div>
+        </div>
+        <div class="kpi-sparkline"><canvas id="sparkline5"></canvas></div>
+      </div>
+      <div class="kpi-card" id="kpi6">
+        <div class="kpi-icon" style="--c:#00BCD4"><i class="fas fa-dollar-sign"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiRevenue">$487.3B</div>
+          <div class="kpi-label">Total Revenue Generated</div>
+          <div class="kpi-delta positive"><i class="fas fa-arrow-up"></i> +22.1% box office growth</div>
+        </div>
+        <div class="kpi-sparkline"><canvas id="sparkline6"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── RATING ANALYSIS ── -->
+  <section class="section" id="ratings">
+    <div class="section-header">
+      <h2><i class="fas fa-star"></i> Rating Analysis</h2>
+      <span class="section-badge">Distribution & Trends</span>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card wide">
+        <div class="chart-card-header"><h3>Rating Distribution Histogram</h3><span class="chart-info">10,247 movies analyzed</span></div>
+        <div class="chart-wrapper"><canvas id="ratingHistogram"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Average Rating Trend</h3><span class="chart-info">2000–2024</span></div>
+        <div class="chart-wrapper"><canvas id="ratingTrend"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Top 10 Highest Rated Movies</h3><span class="chart-info">⭐ All-Time Best</span></div>
+        <div class="chart-wrapper"><canvas id="topRated"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Bottom 10 Lowest Rated Movies</h3><span class="chart-info">🔻 Lowest Performers</span></div>
+        <div class="chart-wrapper"><canvas id="bottomRated"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── GENRE ANALYSIS ── -->
+  <section class="section" id="genre">
+    <div class="section-header">
+      <h2><i class="fas fa-tags"></i> Genre Analysis</h2>
+      <span class="section-badge">Category Intelligence</span>
+    </div>
+    <div class="charts-grid-3">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Genre Movie Count</h3></div>
+        <div class="chart-wrapper"><canvas id="genreCount"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Avg Rating by Genre</h3></div>
+        <div class="chart-wrapper"><canvas id="genreRating"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Genre Share (Donut)</h3></div>
+        <div class="chart-wrapper"><canvas id="genreDonut"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card wide">
+        <div class="chart-card-header"><h3>Top Performing Genres — Popularity Score</h3></div>
+        <div class="chart-wrapper"><canvas id="genrePopularity"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Genre Treemap</h3></div>
+        <div class="treemap-container" id="genreTreemap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── POPULARITY & ENGAGEMENT ── -->
+  <section class="section" id="popularity">
+    <div class="section-header">
+      <h2><i class="fas fa-fire"></i> Popularity &amp; Engagement</h2>
+      <span class="section-badge">Audience Metrics</span>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Most Voted Movies</h3></div>
+        <div class="chart-wrapper"><canvas id="mostVoted"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Popularity vs Rating Scatter</h3></div>
+        <div class="chart-wrapper"><canvas id="popularityScatter"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card wide">
+        <div class="chart-card-header"><h3>Audience Engagement Metrics</h3></div>
+        <div class="chart-wrapper"><canvas id="engagementRadar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Trending Movies Analysis</h3></div>
+        <div class="chart-wrapper"><canvas id="trendingMovies"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── REVENUE & PERFORMANCE ── -->
+  <section class="section" id="revenue">
+    <div class="section-header">
+      <h2><i class="fas fa-dollar-sign"></i> Revenue &amp; Performance</h2>
+      <span class="section-badge">Financial Intelligence</span>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Revenue vs Rating Analysis</h3></div>
+        <div class="chart-wrapper"><canvas id="revenueRating"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Budget vs Revenue Comparison</h3></div>
+        <div class="chart-wrapper"><canvas id="budgetRevenue"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card wide">
+        <div class="chart-card-header"><h3>Highest Grossing Movies (Top 10)</h3></div>
+        <div class="chart-wrapper"><canvas id="highestGrossing"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Financial Performance (ROI)</h3></div>
+        <div class="chart-wrapper"><canvas id="roiChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIME-BASED ANALYSIS ── -->
+  <section class="section" id="timeseries">
+    <div class="section-header">
+      <h2><i class="fas fa-clock"></i> Time-Based Analysis</h2>
+      <span class="section-badge">Temporal Trends</span>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card wide">
+        <div class="chart-card-header"><h3>Movies Released by Year (1980–2024)</h3></div>
+        <div class="chart-wrapper"><canvas id="moviesByYear"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Rating Trends Over Time</h3></div>
+        <div class="chart-wrapper"><canvas id="ratingOverTime"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Genre Evolution (Stacked)</h3></div>
+        <div class="chart-wrapper"><canvas id="genreEvolution"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Decade-Wise Performance</h3></div>
+        <div class="chart-wrapper"><canvas id="decadePerf"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ADVANCED ANALYTICS ── -->
+  <section class="section" id="advanced">
+    <div class="section-header">
+      <h2><i class="fas fa-brain"></i> Advanced Analytics</h2>
+      <span class="section-badge">ML-Powered Insights</span>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Correlation Heatmap</h3></div>
+        <div class="heatmap-wrapper" id="correlationHeatmap"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Runtime vs Rating Analysis</h3></div>
+        <div class="chart-wrapper"><canvas id="runtimeRating"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Director Impact Analysis</h3></div>
+        <div class="chart-wrapper"><canvas id="directorImpact"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><h3>Cast Popularity Analysis</h3></div>
+        <div class="chart-wrapper"><canvas id="castPopularity"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── AI INSIGHTS PANEL ── -->
+  <section class="section" id="ai-insights">
+    <div class="section-header">
+      <h2><i class="fas fa-robot"></i> AI Insights Panel</h2>
+      <span class="section-badge">Powered by ML Engine</span>
+    </div>
+    <div class="ai-grid">
+      <div class="ai-card" data-type="findings">
+        <div class="ai-card-icon"><i class="fas fa-lightbulb"></i></div>
+        <h3>Key Findings</h3>
+        <ul class="ai-list" id="aiFindings"></ul>
+      </div>
+      <div class="ai-card" data-type="preferences">
+        <div class="ai-card-icon"><i class="fas fa-heart"></i></div>
+        <h3>Audience Preferences</h3>
+        <ul class="ai-list" id="aiPreferences"></ul>
+      </div>
+      <div class="ai-card" data-type="recommendations">
+        <div class="ai-card-icon"><i class="fas fa-star"></i></div>
+        <h3>Genre Recommendations</h3>
+        <ul class="ai-list" id="aiRecommendations"></ul>
+      </div>
+      <div class="ai-card" data-type="trends">
+        <div class="ai-card-icon"><i class="fas fa-chart-line"></i></div>
+        <h3>Industry Trends</h3>
+        <ul class="ai-list" id="aiTrends"></ul>
+      </div>
+      <div class="ai-card wide-ai" data-type="strategic">
+        <div class="ai-card-icon"><i class="fas fa-chess-king"></i></div>
+        <h3>Strategic Insights</h3>
+        <ul class="ai-list" id="aiStrategic"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="dashboard-footer">
+    <div class="footer-content">
+      <div><i class="fas fa-film"></i> CineMetrics &copy; 2024 — Movie Rating Analysis Dashboard</div>
+      <div>Built with <i class="fas fa-heart" style="color:#E50914"></i> for Data Science Portfolios</div>
+    </div>
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
